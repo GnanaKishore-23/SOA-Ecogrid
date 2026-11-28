@@ -1,35 +1,81 @@
 package com.ecogrid.settlementservice.model;
 
-import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity
+@Table(name = "settlements")
 public class SettlementRecord {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private Long orderId;
-    private double totalAmount;
-    private String transactionHash;
-    private LocalDateTime settledAt;
 
-    public SettlementRecord() {}
+    private Long matchId;
+    private Long producerId;
+    private Long consumerId;
+    private Double amountInr;
+    private String paymentStatus;
 
-    public SettlementRecord(Long orderId, double totalAmount, String transactionHash, LocalDateTime settledAt) {
-        this.orderId = orderId;
-        this.totalAmount = totalAmount;
-        this.transactionHash = transactionHash;
-        this.settledAt = settledAt;
+    public SettlementRecord() {
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public Long getOrderId() { return orderId; }
-    public void setOrderId(Long orderId) { this.orderId = orderId; }
-    public double getTotalAmount() { return totalAmount; }
-    public void setTotalAmount(double totalAmount) { this.totalAmount = totalAmount; }
-    public String getTransactionHash() { return transactionHash; }
-    public void setTransactionHash(String transactionHash) { this.transactionHash = transactionHash; }
-    public LocalDateTime getSettledAt() { return settledAt; }
-    public void setSettledAt(LocalDateTime settledAt) { this.settledAt = settledAt; }
+    public SettlementRecord(Long matchId, Long producerId, Long consumerId, Double amountInr, String paymentStatus) {
+        this.matchId = matchId;
+        this.producerId = producerId;
+        this.consumerId = consumerId;
+        this.amountInr = amountInr;
+        this.paymentStatus = paymentStatus;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Long getMatchId() {
+        return matchId;
+    }
+
+    public void setMatchId(Long matchId) {
+        this.matchId = matchId;
+    }
+
+    public Long getProducerId() {
+        return producerId;
+    }
+
+    public void setProducerId(Long producerId) {
+        this.producerId = producerId;
+    }
+
+    public Long getConsumerId() {
+        return consumerId;
+    }
+
+    public void setConsumerId(Long consumerId) {
+        this.consumerId = consumerId;
+    }
+
+    public Double getAmountInr() {
+        return amountInr;
+    }
+
+    public void setAmountInr(Double amountInr) {
+        this.amountInr = amountInr;
+    }
+
+    public String getPaymentStatus() {
+        return paymentStatus;
+    }
+
+    public void setPaymentStatus(String paymentStatus) {
+        this.paymentStatus = paymentStatus;
+    }
 }

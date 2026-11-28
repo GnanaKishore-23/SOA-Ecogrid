@@ -6,7 +6,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -19,17 +18,19 @@ public class TelemetryController {
         this.repository = repository;
     }
 
+    @PostMapping
+    public ResponseEntity<MeterReading> logTelemetry(@RequestBody MeterReading reading) {
+        MeterReading saved = repository.save(reading);
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+    }
+
     @GetMapping
     public List<MeterReading> getAllReadings() {
         return repository.findAll();
     }
 
-    @PostMapping
-    public ResponseEntity<MeterReading> recordReading(@RequestBody MeterReading reading) {
-        if (reading.getTimestamp() == null) {
-            reading.setTimestamp(LocalDateTime.now());
-        }
-        MeterReading saved = repository.save(reading);
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+    @GetMapping("/prosumer/{prosumerId}")
+    public List<MeterReading> getTelemetryByProsumer(@PathVariable Long prosumerId) {
+        return repository.findByProsumerId(prosumerId);
     }
 }

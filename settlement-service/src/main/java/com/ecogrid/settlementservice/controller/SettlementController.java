@@ -2,35 +2,61 @@ package com.ecogrid.settlementservice.controller;
 
 import com.ecogrid.settlementservice.model.SettlementRecord;
 import com.ecogrid.settlementservice.repository.SettlementRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/settlement")
 public class SettlementController {
 
-    private final SettlementRepository repository;
+    private final SettlementRepository settlementRepository;
 
-    public SettlementController(SettlementRepository repository) {
-        this.repository = repository;
+    public SettlementController(SettlementRepository settlementRepository) {
+        this.settlementRepository = settlementRepository;
     }
 
-    @GetMapping("/ledger")
-    public List<SettlementRecord> getLedger() {
-        return repository.findAll();
+    // CREATE
+    @PostMapping
+    public ResponseEntity<SettlementRecord> createSettlement(@RequestBody SettlementRecord settlement) {
+        return ResponseEntity.ok(settlementRepository.save(settlement));
     }
 
-    @PostMapping("/clear")
-    public ResponseEntity<SettlementRecord> clearTransaction(@RequestBody SettlementRecord record) {
-        record.setSettledAt(LocalDateTime.now());
-        // Simple mock cryptographic transaction hash generation
-        record.setTransactionHash("0x" + UUID.randomUUID().toString().replace("-", ""));
-        SettlementRecord saved = repository.save(record);
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+    // READ ALL
+    @GetMapping
+    public ResponseEntity<List<SettlementRecord>> getAllSettlements() {
+        return ResponseEntity.ok(settlementRepository.findAll());
+    }
+
+    // READ BY ID
+    @GetMapping("/{id}")
+    public ResponseEntity<SettlementRecord> getSettlementById(@PathVariable Long id) {
+        return settlementRepository.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    // UPDATE
+    @PutMapping("/{id}")
+    public ResponseEntity<SettlementRecord> updateSettlement(@PathVariable Long id, @RequestBody SettlementRecord details) {
+        return settlementRepository.findById(id).map(settlement -> {
+            settlement.setMatchId(details.getMatchId());
+            settlement.setProducerId(details.getProducerId());
+            settlement.setConsumerId(details.getConsumerId());
+            settlement.setAmountInr(details.getAmountInr());
+            settlement.setPaymentStatus(details.getPaymentStatus());
+            return ResponseEntity.ok(settlementRepository.save(settlement));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    // DELETE
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteSettlement(@PathVariable Long id) {
+        if (settlementRepository.existsById(id)) {
+            settlementRepository.deleteById(id);
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.notFound().build();
     }
 }

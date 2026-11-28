@@ -2,7 +2,6 @@ package com.ecogrid.matchingservice.controller;
 
 import com.ecogrid.matchingservice.model.EnergyOrder;
 import com.ecogrid.matchingservice.repository.EnergyOrderRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,32 +11,52 @@ import java.util.List;
 @RequestMapping("/api/matching")
 public class MatchingController {
 
-    private final EnergyOrderRepository repository;
+    private final EnergyOrderRepository energyOrderRepository;
 
-    public MatchingController(EnergyOrderRepository repository) {
-        this.repository = repository;
+    public MatchingController(EnergyOrderRepository energyOrderRepository) {
+        this.energyOrderRepository = energyOrderRepository;
     }
 
+    // CREATE
+    @PostMapping
+    public ResponseEntity<EnergyOrder> createMatch(@RequestBody EnergyOrder order) {
+        return ResponseEntity.ok(energyOrderRepository.save(order));
+    }
+
+    // READ ALL
     @GetMapping
-    public List<EnergyOrder> getAllOrders() {
-        return repository.findAll();
+    public ResponseEntity<List<EnergyOrder>> getAllMatches() {
+        return ResponseEntity.ok(energyOrderRepository.findAll());
     }
 
-    @PostMapping("/order")
-    public ResponseEntity<EnergyOrder> createOrder(@RequestBody EnergyOrder order) {
-        order.setStatus("CREATED");
-        EnergyOrder saved = repository.save(order);
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
-    }
-
-    @PutMapping("/order/{orderId}/match")
-    public ResponseEntity<EnergyOrder> matchOrder(@PathVariable Long orderId, @RequestParam Long buyerId) {
-        return repository.findById(orderId)
-                .map(order -> {
-                    order.setBuyerId(buyerId);
-                    order.setStatus("MATCHED");
-                    return ResponseEntity.ok(repository.save(order));
-                })
+    // READ BY ID
+    @GetMapping("/{id}")
+    public ResponseEntity<EnergyOrder> getMatchById(@PathVariable Long id) {
+        return energyOrderRepository.findById(id)
+                .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    // UPDATE
+    @PutMapping("/{id}")
+    public ResponseEntity<EnergyOrder> updateMatch(@PathVariable Long id, @RequestBody EnergyOrder details) {
+        return energyOrderRepository.findById(id).map(order -> {
+            order.setProducerId(details.getProducerId());
+            order.setConsumerId(details.getConsumerId());
+            order.setEnergyUnitsKwh(details.getEnergyUnitsKwh());
+            order.setRatePerKwh(details.getRatePerKwh());
+            order.setStatus(details.getStatus());
+            return ResponseEntity.ok(energyOrderRepository.save(order));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    // DELETE
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteMatch(@PathVariable Long id) {
+        if (energyOrderRepository.existsById(id)) {
+            energyOrderRepository.deleteById(id);
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.notFound().build();
     }
 }
